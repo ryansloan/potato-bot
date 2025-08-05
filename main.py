@@ -3,6 +3,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
+from zoneinfo import ZoneInfo
 
 load_dotenv()
 
@@ -13,6 +14,7 @@ SKIP_ROLES = ["@everyone", "Server Booster", "potato-bot"]
 
 intents = discord.Intents.default()
 intents.guilds = True
+intents.guild_scheduled_events = True
 intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
@@ -80,6 +82,21 @@ async def autocomplete_channel(interaction, current):
         for item in member_roles
         if item.name not in SKIP_ROLES
     ]
+
+@bot.event
+async def on_scheduled_event_create(event: discord.ScheduledEvent):
+    g = event.guild
+    try:
+        pacific_time = event.start_time.astimezone(ZoneInfo("America/Los_Angeles"))
+        await g.system_channel.send(
+            f"🗓️ {event.creator} created an event: **{event.name}** on {pacific_time.strftime('%B %d at %I:%M %p %Z')}" +
+            (f"\nℹ️ {event.description}\n" if event.description else "")
+        )
+    except discord.Forbidden:
+        print(f"Missing permissions to post in the system channel of {g.name}")
+    except discord.HTTPException as e:
+        print(f"Failed to send message: {e}")
+
 
 
 @bot.event
