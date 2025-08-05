@@ -9,7 +9,7 @@ load_dotenv()
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 GUILD_ID = int(os.getenv("GUILD_ID"))
-
+# SKIP_ROLES should not be listed when the server's roles are displayed
 SKIP_ROLES = ["@everyone", "Server Booster", "potato-bot"]
 
 intents = discord.Intents.default()
@@ -18,7 +18,7 @@ intents.guild_scheduled_events = True
 intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-# 🔑 Define the command before sync
+# Join Command
 @bot.tree.command(name="join", 
                   description="Join an opt-in channel",
                   guild=discord.Object(id=GUILD_ID)
@@ -40,6 +40,7 @@ async def join(interaction: discord.Interaction, channel: str):
         await interaction.response.send_message(f"Role not found", ephemeral=True)
 
 
+# Leave Command
 @bot.tree.command(name="leave", 
                   description="leave an opt-in channel",
                   guild=discord.Object(id=GUILD_ID)
@@ -83,6 +84,8 @@ async def autocomplete_channel(interaction, current):
         if item.name not in SKIP_ROLES
     ]
 
+
+# Post event notifications to system channel
 @bot.event
 async def on_scheduled_event_create(event: discord.ScheduledEvent):
     g = event.guild
@@ -96,7 +99,6 @@ async def on_scheduled_event_create(event: discord.ScheduledEvent):
         print(f"Missing permissions to post in the system channel of {g.name}")
     except discord.HTTPException as e:
         print(f"Failed to send message: {e}")
-
 
 
 @bot.event
